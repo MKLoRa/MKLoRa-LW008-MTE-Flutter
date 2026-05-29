@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'lw008mte_param_key.dart';
 import 'lw008mte_protocol_api.dart';
 
 class Lw008mteParamHelpers {
@@ -106,15 +107,12 @@ class Lw008mteParamHelpers {
 }
 
 extension Lw008mteProtocolApiBatch on Lw008mteProtocolApi {
-  Future<void> syncTime() async {
+  /// Writes UTC epoch seconds (param 0x20), aligned with native `setTime()`.
+  Future<bool> syncTime() async {
     final now = DateTime.now().toUtc();
     final seconds = now.millisecondsSinceEpoch ~/ 1000;
     final bytes = ByteData(4);
     bytes.setInt32(0, seconds, Endian.big);
-    await client.writeParam(
-      cmd: 0x00,
-      subCmd: 0x20,
-      data: bytes.buffer.asUint8List(),
-    );
+    return writeParam(Lw008mteParamKey.timeUtc, bytes.buffer.asUint8List());
   }
 }
